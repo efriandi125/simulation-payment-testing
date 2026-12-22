@@ -83,6 +83,7 @@ Aplikasi frontend berjalan di: **`http://localhost:5030`**
 - `POST /api/v1/payments` — Proses pembayaran masuk & validasi rekening
 - `GET /api/v1/payments` — Daftar riwayat transaksi (opsional `?status=SUCCESS` atau `?status=FAILED`)
 - `GET /api/v1/payments/{transaction_id}` — Cek detail status satu transaksi
+- `POST /api/v1/payments/{transaction_id}/refund` — Refund penuh/sebagian, dicatat dengan status `REFUND` (satu kali per transaksi). Body: `amount`, `account_number`, `bank_code` (isi `WALLET` untuk refund ke saldo aplikasi merchant)
 - `GET /api/v1/accounts` — Daftar rekening terdaftar
 - `POST /api/v1/accounts` — Daftarkan rekening baru
 - `DELETE /api/v1/accounts/{account_number}` — Hapus rekening

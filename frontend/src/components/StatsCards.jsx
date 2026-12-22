@@ -9,10 +9,13 @@ import { formatRupiah } from '../utils/formatters'
 export default function StatsCards({ transactions, accounts }) {
   const successTrx = transactions.filter((t) => t.status === 'SUCCESS')
   const failedTrx = transactions.filter((t) => t.status === 'FAILED')
-  const totalVolume = successTrx.reduce((acc, item) => acc + (item.amount || 0), 0)
+  const refundTrx = transactions.filter((t) => t.status === 'REFUND')
+  const sum = (list) => list.reduce((acc, item) => acc + (item.amount || 0), 0)
+  const totalVolume = sum(successTrx) - sum(refundTrx)
+  const attempts = successTrx.length + failedTrx.length
   const successRate =
-    transactions.length > 0
-      ? Math.round((successTrx.length / transactions.length) * 100)
+    attempts > 0
+      ? Math.round((successTrx.length / attempts) * 100)
       : 0
 
   const activeAccounts = accounts.filter((a) => a.is_active).length
@@ -25,10 +28,10 @@ export default function StatsCards({ transactions, accounts }) {
           <Wallet size={20} />
         </div>
         <div className="stat-content">
-          <span className="stat-label">Total Volume Sukses</span>
+          <span className="stat-label">Volume Bersih</span>
           <strong className="stat-value">{formatRupiah(totalVolume)}</strong>
           <span className="stat-meta">
-            Dari {successTrx.length} pembayaran terverifikasi
+            {successTrx.length} pembayaran, {refundTrx.length} refund
           </span>
         </div>
       </div>
@@ -41,7 +44,7 @@ export default function StatsCards({ transactions, accounts }) {
           <span className="stat-label">Rasio Keberhasilan</span>
           <strong className="stat-value">{successRate}%</strong>
           <span className="stat-meta">
-            {successTrx.length} sukses dari {transactions.length} total percobaan
+            {successTrx.length} sukses dari {attempts} total percobaan
           </span>
         </div>
       </div>

@@ -96,6 +96,7 @@ export default function TransactionHistory({
               { id: 'ALL', label: 'Semua' },
               { id: 'SUCCESS', label: 'Sukses' },
               { id: 'FAILED', label: 'Gagal' },
+              { id: 'REFUND', label: 'Refund' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -180,6 +181,7 @@ export default function TransactionHistory({
             <tbody>
               {visibleRows.map((trx) => {
                 const isSuccess = trx.status === 'SUCCESS'
+                const isRefund = trx.status === 'REFUND'
                 return (
                   <tr key={trx.id || trx.transaction_id}>
                     <td>
@@ -221,10 +223,10 @@ export default function TransactionHistory({
                       <div className="status-cell">
                         <span
                           className={`status-badge ${
-                            isSuccess ? 'badge-success' : 'badge-failed'
+                            isSuccess ? 'badge-success' : isRefund ? 'badge-warning' : 'badge-failed'
                           }`}
                         >
-                          {isSuccess ? (
+                          {isSuccess || isRefund ? (
                             <CheckCircle2 size={12} />
                           ) : (
                             <XCircle size={12} />
@@ -290,13 +292,13 @@ export default function TransactionHistory({
             <div className="modal-body">
               <div
                 className={`result-banner ${
-                  selectedDetail.response?.status === 'success'
+                  ['success', 'refund'].includes(selectedDetail.response?.status)
                     ? 'banner-success'
                     : 'banner-danger'
                 }`}
               >
                 <div className="banner-left">
-                  {selectedDetail.response?.status === 'success' ? (
+                  {['success', 'refund'].includes(selectedDetail.response?.status) ? (
                     <CheckCircle2 size={22} />
                   ) : (
                     <XCircle size={22} />

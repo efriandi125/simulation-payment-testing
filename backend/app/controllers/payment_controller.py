@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models.account import Account
 from app.models.transaction import Transaction
-from app.views.payment_view import PaymentRequest, PaymentResponse
+from app.views.payment_view import PaymentRequest, PaymentResponse, RefundRequest
 
 
 class PaymentController:
@@ -95,6 +95,62 @@ class PaymentController:
             },
         )
         return 200, response
+
+    @staticmethod
+    def refund_payment(
+        transaction_id: str, req: RefundRequest, db: Session
+    ) -> tuple[int, PaymentResponse]:
+        def failed(http_status: int, code: str, message: str):
+            return http_status, PaymentResponse(status="failed", code=code, message=message)
+
+        # Kunci transaksi asal supaya refund tidak tercatat dua kali
+        original = db.scalar(
+            select(Transaction)
+            .where(Transaction.transaction_id == transaction_id)
+            .with_for_update()
+        )
+        if original is None or original.status != "SUCCESS":
+            return failed(404, "TRANSACTION_NOT_FOUND", "Transaksi asal tidak ditemukan")
+
+        reference = f"RF-{transaction_id}"
+        trx = db.scalar(
+            select(Transaction).where(
+                Transaction.reference_id == reference, Transaction.status == "REFUND"
+            )
+        )
+        if trx is None:
+            if req.amount > original.amount:
+                return failed(422, "AMOUNT_TOO_LARGE", "Refund melebihi pembayaran")
+            bank_code = req.bank_code.upper()
+            # WALLET = saldo di aplikasi merchant, bukan rekening bank
+            if bank_code != "WALLET":
+                account = db.scalar(
+                    select(Account).where(Account.account_number == req.account_number)
+                )
+                if account is None or account.bank_code != bank_code:
+                    return failed(404, "ACCOUNT_NOT_FOUND", "Rekening refund tidak terdaftar")
+                if not account.is_active:
+                    return failed(422, "ACCOUNT_INACTIVE", "Rekening refund tidak aktif")
+            trx = Transaction(
+                transaction_id=f"TRX-{uuid.uuid4().hex[:16].upper()}",
+                reference_id=reference,
+                account_number=req.account_number,
+                bank_code=bank_code,
+                amount=req.amount,
+                description=f"Refund {transaction_id}",
+                status="REFUND",
+                code="REFUND_SUCCESS",
+                message="Refund berhasil",
+            )
+            db.add(trx)
+            db.commit()
+
+        return 200, PaymentResponse(
+            status="success",
+            code=trx.code,
+            message=trx.message,
+            data={"transaction_id": trx.transaction_id, "amount": trx.amount, "status": trx.status},
+        )
 
     @staticmethod
     def list_payments(

@@ -22,7 +22,7 @@ class Transaction(Base):
     bank_code: Mapped[str | None] = mapped_column(String(20), nullable=True)
     amount: Mapped[int] = mapped_column(BigInteger)
     description: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    status: Mapped[str] = mapped_column(String(20))  # SUCCESS | FAILED
+    status: Mapped[str] = mapped_column(String(20))  # SUCCESS | FAILED | REFUND
     code: Mapped[str] = mapped_column(String(40))
     message: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

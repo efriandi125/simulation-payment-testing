@@ -24,6 +24,12 @@ class PaymentRequest(BaseModel):
         return v.strip().upper() if v else v
 
 
+class RefundRequest(BaseModel):
+    amount: int = Field(..., gt=0)
+    account_number: str
+    bank_code: str
+
+
 class PaymentResponse(BaseModel):
     """[V] View — Skema response hasil pembayaran."""
 
