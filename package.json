@@ -1,0 +1,20 @@
+{
+  "name": "mock-payment-gateway-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5030",
+    "build": "vite build",
+    "preview": "vite preview --port 5030"
+  },
+  "dependencies": {
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
+  }
+}
