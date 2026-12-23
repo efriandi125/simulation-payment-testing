@@ -97,6 +97,7 @@ export default function TransactionHistory({
               { id: 'SUCCESS', label: 'Sukses' },
               { id: 'FAILED', label: 'Gagal' },
               { id: 'REFUND', label: 'Refund' },
+              { id: 'DISBURSEMENT', label: 'Pencairan' },
             ].map((item) => (
               <button
                 key={item.id}
@@ -181,7 +182,7 @@ export default function TransactionHistory({
             <tbody>
               {visibleRows.map((trx) => {
                 const isSuccess = trx.status === 'SUCCESS'
-                const isRefund = trx.status === 'REFUND'
+                const isRefund = ['REFUND', 'DISBURSEMENT'].includes(trx.status)
                 return (
                   <tr key={trx.id || trx.transaction_id}>
                     <td>
@@ -292,13 +293,13 @@ export default function TransactionHistory({
             <div className="modal-body">
               <div
                 className={`result-banner ${
-                  ['success', 'refund'].includes(selectedDetail.response?.status)
+                  ['success', 'refund', 'disbursement'].includes(selectedDetail.response?.status)
                     ? 'banner-success'
                     : 'banner-danger'
                 }`}
               >
                 <div className="banner-left">
-                  {['success', 'refund'].includes(selectedDetail.response?.status) ? (
+                  {['success', 'refund', 'disbursement'].includes(selectedDetail.response?.status) ? (
                     <CheckCircle2 size={22} />
                   ) : (
                     <XCircle size={22} />

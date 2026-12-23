@@ -85,3 +85,12 @@ def test_refund_to_wallet():
                    json={"amount": 1000, "account_number": "WALLET-1", "bank_code": "WALLET"})
         assert r.status_code == 200
         assert r.json()["data"]["status"] == "REFUND"
+
+
+def test_disbursement_is_idempotent():
+    with TestClient(app) as c:
+        body = {"amount": 5000, "account_number": "1234567890", "bank_code": "BCA", "reference_id": "WD-TEST-0001"}
+        first = c.post("/api/v1/payments/disbursements", json=body)
+        second = c.post("/api/v1/payments/disbursements", json=body)
+        assert first.json()["data"]["status"] == "DISBURSEMENT"
+        assert first.json()["data"]["transaction_id"] == second.json()["data"]["transaction_id"]

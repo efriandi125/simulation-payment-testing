@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.controllers.payment_controller import PaymentController
 from app.core.database import get_db
-from app.views.payment_view import PaymentRequest, PaymentResponse, RefundRequest, TransactionOut
+from app.views.payment_view import PaymentRequest, PaymentResponse, RefundRequest, DisbursementRequest, TransactionOut
 
 router = APIRouter(prefix="/payments", tags=["Payments"])
 
@@ -41,4 +41,10 @@ def get_payment(transaction_id: str, db: Session = Depends(get_db)):
 @router.post("/{transaction_id}/refund", response_model=PaymentResponse)
 def refund_payment(transaction_id: str, req: RefundRequest, db: Session = Depends(get_db)):
     http_status, body = PaymentController.refund_payment(transaction_id, req, db)
+    return JSONResponse(status_code=http_status, content=body.model_dump())
+
+
+@router.post("/disbursements", response_model=PaymentResponse)
+def disburse(req: DisbursementRequest, db: Session = Depends(get_db)):
+    http_status, body = PaymentController.disburse(req, db)
     return JSONResponse(status_code=http_status, content=body.model_dump())

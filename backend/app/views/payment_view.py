@@ -30,6 +30,13 @@ class RefundRequest(BaseModel):
     bank_code: str
 
 
+class DisbursementRequest(BaseModel):
+    amount: int = Field(..., gt=0)
+    account_number: str
+    bank_code: str
+    reference_id: str = Field(..., min_length=8, max_length=50)
+
+
 class PaymentResponse(BaseModel):
     """[V] View — Skema response hasil pembayaran."""
 

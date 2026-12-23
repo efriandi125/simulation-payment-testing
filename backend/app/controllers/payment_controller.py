@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models.account import Account
 from app.models.transaction import Transaction
-from app.views.payment_view import PaymentRequest, PaymentResponse, RefundRequest
+from app.views.payment_view import PaymentRequest, PaymentResponse, RefundRequest, DisbursementRequest
 
 
 class PaymentController:
@@ -141,6 +141,46 @@ class PaymentController:
                 status="REFUND",
                 code="REFUND_SUCCESS",
                 message="Refund berhasil",
+            )
+            db.add(trx)
+            db.commit()
+
+        return 200, PaymentResponse(
+            status="success",
+            code=trx.code,
+            message=trx.message,
+            data={"transaction_id": trx.transaction_id, "amount": trx.amount, "status": trx.status},
+        )
+
+    @staticmethod
+    def disburse(req: DisbursementRequest, db: Session) -> tuple[int, PaymentResponse]:
+        def failed(http_status: int, code: str, message: str):
+            return http_status, PaymentResponse(status="failed", code=code, message=message)
+
+        # Kunci rekening tujuan supaya reference_id yang sama tidak dicairkan dua kali
+        account = db.scalar(
+            select(Account).where(Account.account_number == req.account_number).with_for_update()
+        )
+        trx = db.scalar(
+            select(Transaction).where(
+                Transaction.reference_id == req.reference_id, Transaction.status == "DISBURSEMENT"
+            )
+        )
+        if trx is None:
+            if account is None or account.bank_code != req.bank_code.upper():
+                return failed(404, "ACCOUNT_NOT_FOUND", "Rekening tujuan tidak terdaftar")
+            if not account.is_active:
+                return failed(422, "ACCOUNT_INACTIVE", "Rekening tujuan tidak aktif")
+            trx = Transaction(
+                transaction_id=f"TRX-{uuid.uuid4().hex[:16].upper()}",
+                reference_id=req.reference_id,
+                account_number=account.account_number,
+                bank_code=account.bank_code,
+                amount=req.amount,
+                description="Penarikan saldo wallet",
+                status="DISBURSEMENT",
+                code="DISBURSEMENT_SUCCESS",
+                message="Pencairan berhasil",
             )
             db.add(trx)
             db.commit()
